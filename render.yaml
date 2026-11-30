@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: seoul-animal-hospital-team11
+    runtime: python
+    plan: free
+    region: singapore
+    branch: integration/final-dashboard
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -u map_preview.py
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.11
+      - key: PYTHONUNBUFFERED
+        value: "1"
+      - key: KAKAO_JAVASCRIPT_KEY
+        sync: false
