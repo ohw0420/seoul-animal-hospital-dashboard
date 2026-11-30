@@ -56,6 +56,7 @@ class MapPreviewTests(unittest.TestCase):
         opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
         base = f'http://127.0.0.1:{server.server_port}'
         try:
+            self.assertEqual(json.load(opener.open(base+'/health')), {'status': 'ok'})
             html = opener.open(base).read().decode('utf-8')
             self.assertIn('/static/map_controls.js', html)
             self.assertIn('id="source-label"', html)

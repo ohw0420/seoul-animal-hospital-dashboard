@@ -78,7 +78,7 @@ class MapPreview:
         }
 
 
-def create_server(preview, javascript_key, port=8000):
+def create_server(preview, javascript_key, port=8000, host='127.0.0.1'):
     files = {
         '/static/hospital_map.js': ('static/hospital_map.js', 'text/javascript'),
         '/static/map_controls.js': ('static/map_controls.js', 'text/javascript'),
@@ -103,6 +103,9 @@ def create_server(preview, javascript_key, port=8000):
 
         def do_GET(self):
             parsed = urlparse(self.path)
+            if parsed.path == '/health':
+                self.send_json({'status': 'ok'})
+                return
             if parsed.path in ('/', '/index.html'):
                 view = preview._view()
                 # 전체 표시 자료는 한 번 준비하고 화면 이동 시 클라이언트에서 범위를 거릅니다.
@@ -140,13 +143,14 @@ def create_server(preview, javascript_key, port=8000):
                 # 외부 주소 검색 오류의 상세 요청·키를 응답에 노출하지 않습니다.
                 self.send_json({'error': '주소 검색에 실패했습니다. 연결과 API 설정을 확인하세요.'}, 502)
 
-    return ThreadingHTTPServer(('127.0.0.1', port), Handler)
+    return ThreadingHTTPServer((host, port), Handler)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--env-file', type=Path, default=ROOT / '.env')
-    parser.add_argument('--port', type=int, default=8000)
+    parser.add_argument('--port', type=int, default=int(os.getenv('PORT', '8000')))
+    parser.add_argument('--host', default=os.getenv('HOST', '0.0.0.0' if os.getenv('PORT') else '127.0.0.1'))
     args = parser.parse_args()
     load_dotenv(args.env_file)
     key = os.getenv('KAKAO_JAVASCRIPT_KEY', '').strip()
@@ -156,8 +160,9 @@ def main():
     repository = HospitalRepository(service)
     repository.load(ROOT / 'data' / 'seoul_animal_hospitals.csv')
     preview = MapPreview(repository, service)
-    server = create_server(preview, key, args.port)
-    print(f'지도 접속: http://localhost:{server.server_port}')
+    server = create_server(preview, key, args.port, host=args.host)
+    print(f'서버 실행: {args.host}:{server.server_port}')
+    print('로컬 접속: http://localhost:' + str(server.server_port))
     print('종료: Ctrl+C')
     try:
         server.serve_forever()

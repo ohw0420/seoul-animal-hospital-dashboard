@@ -73,4 +73,4 @@ node tests/map_browser_test.cjs
 
 ## 현재 공개 범위
 
-저장소에서 내려받아 실행하는 임시 최종 통합본입니다. 외부 호스팅 배포는 포함하지 않습니다. static/index.html은 이전 지도 파일이며 공식 실행 경로는 map_preview.py입니다.
+로컬 실행과 Render Web Service 배포를 지원합니다. [배포 방법](docs/deployment.md)을 참고하세요. 배포 URL은 실제 서비스 생성 및 지도 확인 후 기록합니다. static/index.html은 이전 지도 파일이며 공식 실행 경로는 map_preview.py입니다.
