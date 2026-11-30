@@ -368,7 +368,8 @@
     kakao.maps.load(async ()=>{
       try {
         map=new kakao.maps.Map(document.getElementById('map'),{center:new kakao.maps.LatLng(37.5665,126.978),level:8});
-        infoWindow=new kakao.maps.InfoWindow({removable:true});
+        // 병원 이름 오버레이(zIndex:3)가 상세정보를 덮지 않도록 위에 표시합니다.
+        infoWindow=new kakao.maps.InfoWindow({removable:true,zIndex:10});
         kakao.maps.event.addListener(map,'click',()=>infoWindow.close());
         kakao.maps.event.addListener(map,'zoom_changed',()=>{
           // 축소 시 전체 표시로 돌아갑니다. 다시 확대되지 않도록 여기서는 setBounds를 호출하지 않습니다.
