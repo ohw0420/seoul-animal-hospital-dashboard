@@ -65,7 +65,20 @@ class MapPreview:
             raise ValueError('반경은 1~5km 범위에서 0.5km 단위로 선택하세요.')
         user = UserLocation()
         # km 변환과 결과 표시만 연결합니다. 거리·검색은 기존 팀원 코드에서 수행합니다.
-        hospitals = self.controller.search_nearby(address.strip(), radius / 1000, self.service, user)
+        if 'latitude' in data or 'longitude' in data:
+            try:
+                if isinstance(data.get('latitude'), bool) or isinstance(data.get('longitude'), bool):
+                    raise ValueError()
+                latitude, longitude = float(data['latitude']), float(data['longitude'])
+                if not math.isfinite(latitude) or not math.isfinite(longitude):
+                    raise ValueError()
+                user.setLocation(address.strip(), latitude, longitude)
+            except (KeyError, TypeError, ValueError, OverflowError):
+                raise ValueError('검색된 서울 지역 좌표를 확인하세요.') from None
+            hospitals = self.controller.search_nearby_location(radius / 1000, self.service, user)
+        else:
+            # 기존 API 호출자는 서버 주소 검색을 계속 사용할 수 있습니다.
+            hospitals = self.controller.search_nearby(address.strip(), radius / 1000, self.service, user)
         view = self._view()
         view.render_hospitals(hospitals)
         view.show_user_location(user.latitude, user.longitude)
@@ -82,6 +95,7 @@ def create_server(preview, javascript_key, port=8000, host='127.0.0.1'):
     files = {
         '/static/hospital_map.js': ('static/hospital_map.js', 'text/javascript'),
         '/static/map_controls.js': ('static/map_controls.js', 'text/javascript'),
+        '/static/location_search.js': ('static/location_search.js', 'text/javascript'),
         '/static/seoul_districts.geojson': ('static/seoul_districts.geojson', 'application/geo+json'),
     }
 

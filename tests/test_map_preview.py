@@ -1,6 +1,7 @@
 import json
 import threading
 import unittest
+from unittest.mock import patch
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -49,6 +50,23 @@ class MapPreviewTests(unittest.TestCase):
         with self.assertRaises(ValueError): self.preview.nearby({'address':'없는주소','radiusM':1000})
         with self.assertRaises(ValueError): self.preview.district('없는구')
 
+    def test_browser_coordinates_bypass_external_geocoding(self):
+        with patch.object(self.service, 'geocodeAddress', side_effect=AssertionError('외부 주소 API 호출 금지')) as geocode:
+            data = self.preview.nearby({'address':'광운대학교', 'radiusM':1000,
+                                       'latitude':37.6194, 'longitude':127.0598})
+        geocode.assert_not_called()
+        self.assertEqual(len(data['hospitals']), 5)
+        self.assertEqual(data['userLocation'], {'latitude':37.6194, 'longitude':127.0598})
+
+    def test_invalid_browser_coordinates(self):
+        base = {'address':'검사 주소', 'radiusM':1000, 'latitude':37.56, 'longitude':126.98}
+        for values in ({'latitude':True}, {'longitude':None}, {'latitude':float('nan')},
+                       {'longitude':float('inf')}, {'latitude':35}, {'longitude':129}):
+            with self.subTest(values=values), self.assertRaises(ValueError):
+                self.preview.nearby({**base, **values})
+        del base['longitude']
+        with self.assertRaises(ValueError): self.preview.nearby(base)
+
     def test_server_html_assets_and_search_routes(self):
         server = create_server(self.preview, 'TEST_ONLY', 0)
         worker = threading.Thread(target=server.serve_forever, daemon=True)
@@ -65,7 +83,7 @@ class MapPreviewTests(unittest.TestCase):
             self.assertEqual(len(initial['hospitals']), 983)
             self.assertTrue(all(h['district'] in {d['name'] for d in initial['districts']} for h in initial['hospitals']))
             self.assertNotIn('__MAP_PAYLOAD__', html)
-            for asset in ('hospital_map.js','map_controls.js','seoul_districts.geojson'):
+            for asset in ('hospital_map.js','map_controls.js','location_search.js','seoul_districts.geojson'):
                 self.assertEqual(opener.open(base+'/static/'+asset).status, 200)
             district = json.load(opener.open(base+'/api/district?name='+quote('마포구')))
             self.assertEqual(len(district['hospitals']), 51)

@@ -35,6 +35,7 @@ const names=()=>active(CustomOverlay).filter(x=>x.options.content.className==='h
 const tick=()=>new Promise(resolve=>setTimeout(resolve,15));
 (async()=>{
  await sdk.onload();await context.HospitalMap.ready;
+ assert.match(sdk.src,/libraries=services/);
  assert.equal(active(Polygon).length,4);assert.equal(active(Circle).length,1);assert.equal(active(Marker).length,0);
  let districtQueries=0;context.HospitalMap.onDistrictSelected(()=>{districtQueries++;return Promise.resolve({hospitals:[]});});
  const move=(lat,lng)=>{maps[0].setCenter(new LatLng(lat,lng));maps[0].handlers.dragstart();maps[0].handlers.idle();};
