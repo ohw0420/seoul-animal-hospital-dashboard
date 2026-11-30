@@ -14,3 +14,15 @@ Python 클래스와 실제 CSV를 그대로 실행하는 Web Service입니다.
 render.yaml을 이용한 Blueprint 설정도 제공합니다. 환경변수의 실제 키는 계정 소유자가 입력합니다. 외부 방문자는 계정 없이 접속할 수 있는 공개 주소를 제출합니다.
 
 무료 서비스는 비활성 상태에서 중지될 수 있으므로 발표 전에 접속해 초기 구동을 기다립니다. 주소 API는 외부 서비스 상태에 영향을 받습니다.
+
+
+## 현재 배포 기록 (2026-11-30)
+
+- 공개 URL: https://seoul-animal-hospital-team11.onrender.com
+- Render 서비스: seoul-animal-hospital-team11 / Free / Singapore
+- 배포 커밋: 567296a (Python 서버 배포 설정)
+- /health: HTTP 200, status ok
+- /api/district?name=마포구: HTTP 200, 병원 51개·자치구 25개
+- 공개 시연 주소 서울특별시 중구 세종대로 110, 2km 주변 검색: HTTP 200, 병원 14개·사용자 좌표·반경 응답
+- 카카오 지도 SDK: 허용 도메인 미등록 상태에서 로딩 실패 확인. 앱 소유 팀원에게 공개 도메인 등록 요청 필요. 지도 화면까지 완료됐다고 간주하지 않습니다.
+- 공개 저장소 URL 방식으로 연결했으므로 후속 Git push만으로 자동 배포되지 않습니다. Render에서 Manual Deploy → Deploy latest commit으로 반영합니다.

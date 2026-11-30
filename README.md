@@ -2,6 +2,14 @@
 
 객체지향프로그래밍 11조 팀 프로젝트입니다. 서울시 동물병원 인허가 데이터를 처리하고 카카오 지도에 병원 분포와 영업 상태를 표시합니다.
 
+## 공개 사이트
+
+https://seoul-animal-hospital-team11.onrender.com
+
+Render Free Web Service에서 Python 서버를 실행합니다. 배포 브랜치는 integration/final-dashboard입니다. 카카오 앱의 JavaScript SDK 허용 도메인에 위 주소 등록이 필요합니다. 2026-11-30 서버와 실제 데이터 조회·주변 검색 API를 확인했으며 지도 화면은 앱 소유자의 도메인 등록 후 최종 확인합니다.
+
+무료 서비스는 비활성 상태에서 중지될 수 있어 첫 접속 시 구동 시간이 필요할 수 있습니다.
+
 ## 실행 방법
 
 Python 3.11에서 검증했습니다. GitHub에서 이 브랜치의 ZIP을 내려받아 압축을 풀고, map_preview.py가 있는 폴더를 VS Code로 엽니다.
@@ -73,4 +81,4 @@ node tests/map_browser_test.cjs
 
 ## 현재 공개 범위
 
-로컬 실행과 Render Web Service 배포를 지원합니다. [배포 방법](docs/deployment.md)을 참고하세요. 배포 URL은 실제 서비스 생성 및 지도 확인 후 기록합니다. static/index.html은 이전 지도 파일이며 공식 실행 경로는 map_preview.py입니다.
+로컬 실행과 Render Web Service 배포를 지원합니다. [배포 방법](docs/deployment.md)을 참고하세요. static/index.html은 이전 지도 파일이며 공식 실행 경로는 map_preview.py입니다.
