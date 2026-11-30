@@ -1,5 +1,5 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
-const layers=[],maps=[],elements={message:{},map:{}};
+const layers=[],maps=[],infoWindows=[],elements={message:{},map:{}};
 function element(){return {style:{setProperty(){}},children:[],appendChild(x){this.children.push(x);},setAttribute(){},addEventListener(name,fn){this[name]=fn;}};}
 class LatLng {constructor(lat,lng){this.lat=lat;this.lng=lng;}getLat(){return this.lat;}getLng(){return this.lng;}}
 class Bounds {constructor(sw=new LatLng(37.50,126.95),ne=new LatLng(37.58,127.05)){this.sw=sw;this.ne=ne;this.points=[];}extend(p){this.points.push(p);}getSouthWest(){return this.sw;}getNorthEast(){return this.ne;}}
@@ -21,7 +21,10 @@ const context={console,setTimeout:(fn,ms)=>setTimeout(fn,ms===500?0:ms),clearTim
  fetch:async()=>({ok:true,json:async()=>boundary}),
  document:{getElementById:id=>elements[id],createElement:element,head:{appendChild:x=>{sdk=x;}}},
  kakao:{maps:{Map,Marker,Circle,Polygon,CustomOverlay,LatLng,LatLngBounds:Bounds,
- MarkerImage:class{},Size:class{},Point:class{},InfoWindow:class{close(){}setContent(){}open(){}},
+ MarkerImage:class{},Size:class{},Point:class{},InfoWindow:class{
+ constructor(options){this.options=options;infoWindows.push(this);}
+ close(){this.marker=null;}setContent(content){this.content=content;}open(map,marker){this.marker=marker;}
+ },
  load:fn=>fn(),event:{addListener:(obj,name,fn)=>{(obj.handlers??={})[name]=fn;}}}},
 };
 context.window=context;context.dispatchEvent=()=>{};
@@ -48,6 +51,16 @@ const tick=()=>new Promise(resolve=>setTimeout(resolve,15));
  assert.equal(active(Circle).length,0); // 가상 원을 실제로 그리지 않음
  maps[0].level=5;maps[0].handlers.zoom_changed();maps[0].handlers.idle();
  assert.equal(names().length,3);
+ // 마커·이름 양쪽에서 연 상세정보가 다른 병원 이름보다 앞에 있어야 합니다.
+ const info=infoWindows[0], firstMarker=active(Marker)[0];
+ firstMarker.handlers.click();
+ assert.equal(info.marker,firstMarker);
+ assert.equal(info.content.children[0].textContent,firstMarker.options.title);
+ assert.ok(names().every(layer=>info.options.zIndex>layer.options.zIndex));
+ const otherName=names()[1];otherName.options.content.click();
+ assert.equal(info.marker.options.title,otherName.options.content.textContent);
+ assert.equal(info.content.children[0].textContent,otherName.options.content.textContent);
+ maps[0].handlers.click();assert.equal(info.marker,null);
  move(37.57,127.06);assert.deepEqual(active(Marker).map(x=>x.options.title),['멀리 보이는 D 병원']);
  // 원의 사각 외접 영역에만 걸치는 구는 선택하지 않음(꼭짓점 거리 > 반경).
  move(37.5405,127.0005);assert.deepEqual(active(Marker).map(x=>x.options.title).sort(),['A 병원','C 병원']);
@@ -74,5 +87,5 @@ const tick=()=>new Promise(resolve=>setTimeout(resolve,15));
  let release;const waiting=context.HospitalMap.loadResults(()=>new Promise(resolve=>{release=resolve;}));
  context.HospitalMap.showOverview();release({hospitals:[hospitals[0]]});await waiting;
  assert.equal(active(Marker).filter(x=>x.options.title!=='사용자 위치').length,0);
- console.log('PASS: invisible 114px focus circle, single/two/three districts, corner exclusion, outside Seoul, pan refresh, 3 stages, animated click, colors, borders, nearby and stale response');
+ console.log('PASS: focus districts, popup above hospital names from both click targets, map click closes popup, 3 stages, animated click, colors, borders, nearby and stale response');
 })().catch(error=>{console.error(error);process.exitCode=1;});
