@@ -46,6 +46,12 @@ class DashboardController:
         if not location_service.setUserLocation(user_location, address):
             raise ValueError(f"주소를 찾을 수 없습니다: {address}")
 
+        return self.search_nearby_location(radius_km, location_service, user_location)
+
+    def search_nearby_location(self, radius_km, location_service, user_location):
+        """이미 확인한 사용자 좌표로 검색. 주소 API를 중복 호출하지 않는다."""
+        if not user_location.hasLocation():
+            raise ValueError('사용자 위치를 먼저 설정하세요.')
         hospitals = [h for h in self.get_hospitals() if h["status"] in ("영업", "휴업")]
         df = pd.DataFrame({"위도": [h["lat"] for h in hospitals],
                            "경도": [h["lng"] for h in hospitals]})

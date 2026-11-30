@@ -361,7 +361,7 @@
   };
   const timeout=setTimeout(()=>{message.textContent='지도 로딩이 지연됩니다. 인터넷 연결과 지도 사용 설정을 확인하세요.';},15000);
   const sdk=document.createElement('script');
-  sdk.src='https://dapi.kakao.com/v2/maps/sdk.js?autoload=false&appkey='+encodeURIComponent(current.javascriptKey);
+  sdk.src='https://dapi.kakao.com/v2/maps/sdk.js?autoload=false&libraries=services&appkey='+encodeURIComponent(current.javascriptKey);
   sdk.onerror=()=>{clearTimeout(timeout);message.textContent='지도 로딩 실패: 인터넷 연결, JavaScript 키와 허용 도메인을 확인하세요.';};
   sdk.onload=()=>{
     if(!window.kakao||!kakao.maps){clearTimeout(timeout);message.textContent='카카오 지도 사용 설정을 확인하세요.';return;}

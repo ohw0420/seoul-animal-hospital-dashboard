@@ -43,10 +43,13 @@
     const button = document.getElementById('search-button');
     button.disabled = true;
     try {
-      await HospitalMap.loadResults(() => jsonRequest('/api/nearby', {
-        method:'POST', headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({address,radiusM}),
-      }));
+      await HospitalMap.loadResults(async () => {
+        const location = await HospitalLocationSearch.search(address);
+        return jsonRequest('/api/nearby', {
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({address,radiusM,...location}),
+        });
+      });
     } finally {button.disabled = false;}
   });
 })();

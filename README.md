@@ -19,7 +19,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-프로젝트 최상위의 .env.example을 복사해 .env를 만들고 KAKAO_JAVASCRIPT_KEY에 JavaScript 키를 입력합니다. 카카오 앱에서 http://localhost:8000 도메인을 허용해야 합니다. KAKAO_API_KEY는 주소 검색용 선택 REST API 키이며 JavaScript 키와 다릅니다. 설정하지 않으면 팀원의 Nominatim 주소 검색을 사용합니다. .env와 실제 키는 GitHub에 올리지 않습니다.
+프로젝트 최상위의 .env.example을 복사해 .env를 만들고 KAKAO_JAVASCRIPT_KEY에 JavaScript 키를 입력합니다. 카카오 앱에서 http://localhost:8000 도메인을 허용해야 합니다. 웹 화면의 주소·장소 검색은 카카오 JavaScript services 라이브러리를 사용합니다. KAKAO_API_KEY는 좌표 없이 서버 API를 직접 호출할 때 쓰는 선택 REST API 키이며 JavaScript 키와 다릅니다. 서버 단독 검색은 키가 없으면 Nominatim을 사용하며 외부 서비스 응답에 영향을 받습니다. .env와 실제 키는 GitHub에 올리지 않습니다.
 
 ```powershell
 .\.venv\Scripts\python.exe map_preview.py
@@ -75,6 +75,7 @@ Node.js가 설치된 환경에서는 다음으로 지도 SDK 대역 검사를 �
 
 ```powershell
 node tests/map_browser_test.cjs
+node tests/location_search_test.cjs
 ```
 
 검사는 고정 주소 응답을 사용하므로 외부 주소 검색의 가용성을 보장하지 않습니다. 실제 지도 표시는 JavaScript 키와 허용 도메인을 설정한 브라우저에서 별도로 확인해야 합니다.
@@ -82,3 +83,5 @@ node tests/map_browser_test.cjs
 ## 현재 공개 범위
 
 로컬 실행과 Render Web Service 배포를 지원합니다. [배포 방법](docs/deployment.md)을 참고하세요. static/index.html은 이전 지도 파일이며 공식 실행 경로는 map_preview.py입니다.
+
+웹 주변 검색 흐름: 카카오 SDK로 주소·장소 좌표 확인 → /api/nearby에 주소·좌표·반경 전달 → UserLocation에 검증된 좌표 저장 → DashboardController.search_nearby_location() → 기존 LocationService.findNearby() 거리·반경 계산 → HospitalMapView → 지도 표시. 기존 search_nearby(address, ...) 메서드는 서버 단독 호출용으로 유지합니다.
