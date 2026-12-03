@@ -4,7 +4,7 @@
 
 ## 공개 사이트
 
-https://seoul-animal-hospital-team11.onrender.com
+https://seoul-animal-hospital-team12.onrender.com
 
 Render Free Web Service에서 Python 서버를 실행합니다. 배포 브랜치는 integration/final-dashboard입니다. 카카오 앱의 JavaScript SDK 허용 도메인에 위 주소 등록이 필요합니다. 2026-11-30 공개 사이트에서 카카오 지도·구별 집계 원·구 선택·확대·병원 이름·정상영업/휴업 팝업·주소 2km 검색·사용자 위치 삭제를 확인했습니다. 병원 상세정보 창이 다른 병원 이름보다 앞에 표시되도록 수정했습니다.
 
